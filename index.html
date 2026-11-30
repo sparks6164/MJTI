@@ -42,8 +42,9 @@
   #home .panel{left:0;top:0;width:1080px;height:1010px;clip-path:polygon(540px 0,1080px 0,1080px 1010px,300px 1010px)}
   #home .ring{left:470px;top:70px;width:680px;height:680px}
   #home .romaWm{right:30px;top:24px;font-size:110px}
-  #home .art{top:20px;transition:opacity .6s}
-  #home .art.out{opacity:0}
+  #home .art{top:20px}
+  .artbox .art{transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1)}
+  .artbox .art.out{opacity:0;transform:translateX(40px)}
   #home .fade{left:0;bottom:0;width:1080px;height:320px;background:linear-gradient(transparent,var(--bg) 90%)}
   .title{left:58px;top:110px}
   .title p{font:700 64px var(--serif);letter-spacing:10px;color:#e8e0d2;margin:0 0 6px 6px}
@@ -310,13 +311,21 @@ addEventListener("hashchange",route);
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(b) go(b.dataset.go); });
 
 /* 主视觉：斜切色块 + 竖排罗马音 + 立绘（淡入切换） */
-function setHero(root,d,opt){
-  applyTheme(root,d);
-  $(".romaWm",root).textContent=d.roma;
-  const box=$(".artbox",root), old=$$(".art",box);
-  box.insertAdjacentHTML("beforeend",artImg(d,opt));
-  const img=box.lastElementChild; img.classList.add("out");
-  img.addEventListener("load",()=>requestAnimationFrame(()=>{ img.classList.remove("out"); old.forEach(o=>{o.classList.add("out");setTimeout(()=>o.remove(),700);}); }),{once:true});
+const artCache={};
+const preload=src=>artCache[src]||(artCache[src]=new Promise(ok=>{ const im=new Image(); im.onload=im.onerror=()=>ok(); im.src=src; }));
+function setHero(root,d,opt,apply){
+  const tok=root._heroTok=(root._heroTok||0)+1;
+  preload(d.art).then(()=>{
+    if(tok!==root._heroTok) return;                    // 已被更新的切换取代
+    applyTheme(root,d);
+    $(".romaWm",root).textContent=d.roma;
+    apply&&apply();
+    const box=$(".artbox",root);
+    $$(".art",box).forEach(o=>{ if(o.classList.contains("out")) return o.remove(); o.classList.add("out"); setTimeout(()=>o.remove(),600); });
+    box.insertAdjacentHTML("beforeend",artImg(d,opt));
+    const img=box.lastElementChild; img.classList.add("out"); if(img.complete&&img.naturalWidth) fitArt(img);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>img.classList.remove("out")));
+  });
 }
 
 /* ---------- 首页：16 人轮播 ---------- */
@@ -326,10 +335,12 @@ function renderHome(){
   dots.innerHTML="<i></i>".repeat(16);
   const step=()=>{
     const d=TYPES[homeI];
-    setHero(root,d,{cx:800,w:760,h:1280});
-    $(".now",root).innerHTML=`<div class="meme"><span>No.${pad(homeI+1)}</span><b>${d.yaku} · ${d.who}</b></div>`;
-    $$("i",dots).forEach((x,k)=>x.classList.toggle("on",k===homeI));
-    homeI=(homeI+1)%16;
+    const i=homeI;
+    setHero(root,d,{cx:800,w:760,h:1280},()=>{
+      $(".now",root).innerHTML=`<div class="meme"><span>No.${pad(i+1)}</span><b>${d.yaku} · ${d.who}</b></div>`;
+      $$("i",dots).forEach((x,k)=>x.classList.toggle("on",k===i));
+    });
+    homeI=(homeI+1)%16; preload(TYPES[homeI].art);
   };
   step(); timer=setInterval(step,2800);
   if(answers.length>=QUESTIONS.length){ answers=[]; save(); }   // 做完回到首页即重新开始；中途退出则从断点继续
@@ -339,11 +350,11 @@ function renderHome(){
 function renderQ(){
   const root=$("#quiz"), q=QUESTIONS[cur], n=QUESTIONS.length;
   const foe=TYPES[(cur*5+3)%16];                       // 每题换一位对手
-  setHero(root,foe,{cx:820,w:620,h:1300});
+  setHero(root,foe,{cx:820,w:620,h:1300},()=>$(".vs",root).innerHTML=`<div class="meme"><span>对局中</span><b>VS ${foe.who}</b></div>`);
+  if(cur+1<n) preload(TYPES[((cur+1)*5+3)%16].art);
   $(".round",root).innerHTML=`<b>${ROUND[Math.floor(cur/6)]}场 · 第${cur%6+1}巡</b><span>ROUND ${Math.floor(cur/6)+1} · TURN ${cur%6+1}</span>`;
   $(".prog",root).innerHTML=QUESTIONS.map((_,k)=>`<i class="${k<cur?"done":k===cur?"cur":""}"></i>`).join("");
   $(".qno",root).innerHTML=`${pad(cur+1)}<small>/${n}</small>`;
-  $(".vs",root).innerHTML=`<div class="meme"><span>对局中</span><b>VS ${foe.who}</b></div>`;
   const body=$(".qbody",root);
   body.innerHTML=`<div class="qtext">${q.q}</div>
     ${q.hand?`<div class="qhand">${Tiles.parse(q.hand).map(c=>T(c)).join("")}</div>`:""}
