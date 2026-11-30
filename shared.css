@@ -1,0 +1,134 @@
+/* MJ-SBTI 公共样式：配色变量、网格底、麻将牌、分享卡（.card，1080×1920 设计稿） */
+:root{
+  --bg:#141116; --ink:#f3ece0; --mute:#8d8590; --line:rgba(243,236,224,.07); --rule:rgba(243,236,224,.14);
+  --ac:#e0344d; --ac2:#6e1022;
+  --serif:"Noto Serif SC","Songti SC","STSong",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0b0a0c;color:var(--ink);font-family:var(--sans)}
+.abs{position:absolute}
+.t{display:block;width:60px;height:101px}
+
+/* 暗色细网格底 */
+.grid-bg{background:
+  radial-gradient(900px 700px at 85% 22%, color-mix(in srgb,var(--ac) 20%,transparent), transparent 70%),
+  linear-gradient(var(--line) 1px,transparent 1px) 0 0/60px 60px,
+  linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/60px 60px,
+  var(--bg);}
+
+/* 品牌头 + 千点棒分隔线（各页通用） */
+.head{display:flex;align-items:center;gap:22px}
+.head .t{width:50px;height:84px}
+.brand{font:700 40px var(--serif);letter-spacing:4px}
+.brand b{font-family:var(--mono);font-weight:600;letter-spacing:6px;margin-left:6px}
+.stick{width:110px;height:14px;border-radius:7px;background:linear-gradient(#fff,#d9d3c8);position:relative;flex:none}
+.stick::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#d11f3a}
+
+/* 斜切色块（网点 + 渐变） */
+.panel{background:
+  radial-gradient(circle,rgba(255,255,255,.16) 2px,transparent 2.5px) 0 0/22px 22px,
+  linear-gradient(160deg,var(--ac) 0%,var(--ac2) 78%);}
+.ring{border-radius:50%;border:2px solid rgba(255,255,255,.2)}
+.romaWm{writing-mode:vertical-rl;font:600 120px/1 var(--mono);color:rgba(0,0,0,.18);letter-spacing:4px;white-space:nowrap}
+.art{height:auto;max-width:none;visibility:hidden}
+
+/* ================= 分享卡 ================= */
+.card{position:relative;width:1080px;height:1920px;overflow:hidden}
+.card .head{position:absolute;left:64px;top:60px}
+.card .no{right:64px;top:80px;font:400 30px var(--mono);letter-spacing:8px;color:var(--mute)}
+.card .no b{color:var(--ink);font-weight:600}
+.card .stick{position:absolute;left:64px;top:186px}
+.card .sub{left:200px;top:172px;font:500 32px var(--serif);letter-spacing:12px;color:#cfc6b8}
+
+.card .hero{left:0;top:250px;width:1080px;height:860px;overflow:hidden}
+.card .panel{left:0;top:0;width:1080px;height:860px;clip-path:polygon(480px 0,1080px 0,1080px 860px,280px 860px)}
+.card .ring{left:500px;top:60px;width:620px;height:620px}
+.card .romaWm{right:30px;top:24px}
+.card .art{top:10px}
+.card .fade{left:0;bottom:0;width:1080px;height:300px;background:linear-gradient(transparent,var(--bg) 92%)}
+
+.card .match{left:58px;top:130px;font:900 200px/1 var(--serif);letter-spacing:-6px;
+  text-shadow:9px 9px 0 var(--ac2),4px 4px 0 var(--ac)}
+.card .match small{font-size:76px;margin-left:8px;letter-spacing:0}
+.card .mlabel{left:64px;top:350px;background:#0b0a0c;padding:8px 18px;font:500 28px var(--sans);letter-spacing:8px}
+.card .mlabel span{font:400 22px var(--mono);color:var(--mute);margin-left:14px;letter-spacing:6px}
+.card .yaku{left:56px;top:440px;font:900 160px/1.1 var(--serif);white-space:nowrap;letter-spacing:4px;text-shadow:8px 8px 0 var(--ac2)}
+.card .meta{left:64px;top:640px;display:flex;align-items:center;gap:22px;font:700 28px var(--mono);letter-spacing:10px;color:var(--ac);white-space:nowrap}
+.han{font:700 26px var(--sans);letter-spacing:3px;padding:2px 14px;border:2px solid var(--ac);color:var(--ac)}
+.han.ym{background:var(--ac);color:#fff}
+.card .meme{left:64px;top:716px}
+.meme{display:flex;align-items:stretch;font-weight:700;white-space:nowrap;
+  clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+.meme span{background:#0b0a0c;color:var(--mute);font:500 26px/64px var(--sans);letter-spacing:6px;padding:0 18px}
+.meme b{background:var(--ac);color:#fff;font:900 40px/64px var(--serif);letter-spacing:3px;padding:0 40px 0 20px}
+
+.card .desc{left:64px;top:1150px;width:952px;font:500 38px/1.65 var(--serif);color:#e8e0d2}
+.desc em{font-style:normal;color:var(--ac)}
+
+.card .hand{left:64px;top:1350px;width:952px;height:130px;transform-origin:left bottom}
+.hand{display:flex;align-items:flex-end;gap:16px}
+.grp{display:flex;gap:2px;align-items:flex-end}
+.grp.call{padding-left:4px}
+.win{position:relative;margin-left:10px}
+.win .t{transform:translateY(-12px);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--ac) 85%,transparent))}
+.win::before{content:attr(data-l);position:absolute;top:-52px;left:50%;transform:translateX(-50%);font:700 22px var(--sans);color:var(--ac);white-space:nowrap}
+
+.card .stats{left:64px;top:1530px;width:952px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.card .st{padding:18px 0 16px 26px;border-left:1px solid var(--rule)}
+.card .st:first-child{border-left:0;padding-left:0}
+.card .st b{display:block;font:900 60px/1 var(--serif)}
+.card .st span{display:block;margin-top:10px;font:500 26px var(--sans);letter-spacing:4px;color:var(--mute)}
+.card .st span i{font-style:normal;color:var(--ink)}
+.card .st.hi b{color:var(--ac)}
+
+.card .foot{left:64px;top:1720px;width:952px;height:150px;display:flex;align-items:center;justify-content:space-between}
+.card .foot .txt{font:400 22px/2 var(--mono);letter-spacing:6px;color:var(--mute)}
+.card .foot .txt b{display:block;font:700 30px var(--serif);letter-spacing:4px;color:var(--ink)}
+.qr{display:flex;align-items:center;gap:26px}
+.qr p{font:500 26px/1.6 var(--sans);color:#cfc6b8;text-align:right}
+.qr .code{width:150px;height:150px;background:#f3ece0;padding:10px;display:grid;grid-template-columns:repeat(21,1fr)}
+.qr .code i{background:#141116}
+.qr .code i.o{background:transparent}
+
+/* ================= 动效（.card.anim 触发，--d 为延迟） ================= */
+@keyframes aUp{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+@keyframes aLeft{from{opacity:0;transform:translateX(-80px)}to{opacity:1;transform:none}}
+@keyframes aFade{from{opacity:0}to{opacity:1}}
+@keyframes aWipe{from{clip-path:polygon(1080px 0,1080px 0,1080px 860px,1080px 860px)}}
+@keyframes aRing{from{opacity:0;transform:scale(.4) rotate(-90deg)}to{opacity:1;transform:none}}
+@keyframes aSpin{to{transform:rotate(360deg)}}
+@keyframes aArt{from{opacity:0;transform:translate(80px,40px) scale(1.06)}to{opacity:1;transform:none}}
+@keyframes aStamp{0%{opacity:0;transform:scale(2.4) rotate(-6deg);filter:blur(6px)}60%{opacity:1;transform:scale(.94);filter:none}100%{transform:none}}
+@keyframes aTile{0%{opacity:0;transform:translateY(-90px) rotateX(80deg)}70%{opacity:1;transform:translateY(6px)}100%{transform:none}}
+@keyframes aWin{0%,100%{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--ac) 70%,transparent))}50%{filter:drop-shadow(0 0 26px var(--ac))}}
+@keyframes aShine{from{transform:translateX(-120%) skewX(-20deg)}to{transform:translateX(320%) skewX(-20deg)}}
+@keyframes aFlash{0%{opacity:.85}100%{opacity:0}}
+
+.card.anim>*,.card.anim .hero>*,.card.anim .st,.card.anim .hand .t,.card.anim .win{animation:aUp .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+.card.anim .head{--d:.05s;animation-name:aLeft}
+.card.anim .no,.card.anim .sub,.card.anim>.stick{--d:.15s;animation-name:aFade}
+.card.anim .hero{animation:none}
+.card.anim .hero .panel{--d:.1s;animation:aWipe .8s cubic-bezier(.7,0,.2,1) both var(--d)}
+.card.anim .hero .ring{--d:.4s;animation:aRing 1s cubic-bezier(.2,.8,.2,1) both var(--d)}
+.card.anim .hero .romaWm{--d:.6s;animation-name:aFade;animation-duration:1.2s}
+.card.anim .hero .art{--d:.5s;animation:aArt .9s cubic-bezier(.2,.8,.2,1) both var(--d)}
+.card.anim .hero .fade{animation:none}
+.card.anim .hero .match{--d:.8s;animation-name:aLeft}
+.card.anim .hero .mlabel{--d:.95s;animation-name:aLeft}
+.card.anim .hero .yaku{--d:1.15s;animation:aStamp .7s cubic-bezier(.3,1.4,.5,1) both var(--d)}
+.card.anim .hero .meta{--d:1.45s}
+.card.anim .hero .meme{--d:1.55s;animation-name:aLeft}
+.card.anim .desc{--d:1.7s}
+.card.anim .hand{animation:none;perspective:600px}
+.card.anim .hand .t{animation-name:aTile;animation-duration:.5s;--d:calc(1.85s + var(--i,0) * .05s)}
+.card.anim .win{animation-name:aTile;--d:calc(1.95s + var(--i,0) * .05s)}
+.card.anim .win .t{animation:aWin 1.8s ease-in-out infinite calc(var(--d) + .6s)}
+.card.anim .st{--d:calc(2.5s + var(--i,0) * .1s)}
+.card.anim .foot{--d:2.9s}
+.card.anim .yaku::after{content:"";position:absolute;inset:0;background:#fff;mix-blend-mode:overlay;animation:aFlash .5s ease-out both calc(var(--d) + .3s);pointer-events:none}
+.card .ring.spin{animation:aSpin 40s linear infinite!important;border-style:dashed}
+.card .shine{position:absolute;left:0;top:0;width:40%;height:100%;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);animation:aShine 1.4s ease-in-out 3.1s both}
+@media (prefers-reduced-motion:reduce){.card.anim *{animation:none!important}}

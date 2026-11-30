@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分享卡 · MJ-SBTI</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="shared.css">
+<style>
+  body{display:flex;flex-direction:column;align-items:center;padding:24px 0 40px;gap:18px;min-height:100vh}
+  #stage{position:relative}
+  #card{position:absolute;left:0;top:0;transform-origin:0 0}
+  .ctrl{display:flex;gap:10px;align-items:center;font-size:14px;flex-wrap:wrap;justify-content:center}
+  .ctrl button,.ctrl select,.ctrl a{background:#221e25;color:#f3ece0;border:1px solid #3a343e;padding:8px 14px;border-radius:6px;font:inherit;cursor:pointer;text-decoration:none}
+  .ctrl button.pri{background:var(--ac,#e0344d);border-color:transparent;font-weight:700}
+  .ctrl button:hover{filter:brightness(1.2)}
+  body>.ctrl:first-child{animation:aFade .5s both}
+  .share{animation:aUp .6s 3s both}
+  #stage{animation:aFade .4s both;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
+  #toast{position:fixed;left:50%;bottom:40px;transform:translate(-50%,40px);opacity:0;background:#f3ece0;color:#141116;padding:10px 22px;font:700 15px "Noto Sans SC",sans-serif;letter-spacing:2px;transition:.3s;pointer-events:none;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<!-- 分享卡预览：?t=1~16 指定类型；&s=12,-4,6,-8 传入四轴得分则显示契合度与分数，不传为图鉴模式 -->
+<div class="ctrl">
+  <a href="index.html">‹ 返回测试</a>
+  <button id="prev">上一个</button>
+  <select id="pick"></select>
+  <button id="next">下一个</button>
+</div>
+<div class="ctrl share">
+  <button id="replay">↻ 重播动效</button>
+  <button id="save" class="pri">保存图片</button>
+  <button id="copy">复制链接</button>
+  <button id="native" hidden>分享…</button>
+</div>
+<div id="toast"></div>
+<div id="stage"><div id="card" class="card grid-bg"></div></div>
+
+<script src="shared.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const card=$("#card"), pick=$("#pick");
+const params=new URLSearchParams(location.search);
+const scores=params.get("s")?params.get("s").split(",").map(Number):null;
+let idx=Math.min(15,Math.max(0,(+params.get("t")||1)-1));
+const first=idx;
+
+function render(i){
+  renderPoster(card,i,i===first?scores:null);  // 得分只属于测出的那一型
+  animatePoster(card); document.body.style.setProperty("--ac",getComputedStyle(card).getPropertyValue("--ac"));
+  try{ history.replaceState(null,"",`?t=${i+1}${scores&&i===first?`&s=${scores}`:""}`); }catch(e){} // file:// 下会被浏览器拦截
+}
+function fit(){
+  const s=Math.min((innerWidth-24)/1080,(innerHeight-150)/1920,1);
+  card.style.transform=`scale(${s})`;
+  $("#stage").style.width=1080*s+"px"; $("#stage").style.height=1920*s+"px";
+}
+TYPES.forEach((d,i)=>pick.add(new Option(`${String(i+1).padStart(2,"0")} ${d.yaku}｜${d.name}`,i)));
+const go=i=>{idx=(i+16)%16;pick.value=idx;render(idx);};
+pick.onchange=()=>go(+pick.value);
+$("#prev").onclick=()=>go(idx-1);
+$("#next").onclick=()=>go(idx+1);
+addEventListener("keydown",e=>{if(e.key==="ArrowLeft")go(idx-1);if(e.key==="ArrowRight")go(idx+1);});
+addEventListener("resize",fit);
+fit(); go(idx);
+
+/* ---------- 分享操作 ---------- */
+const toast=m=>{ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("on"),1800); };
+$("#replay").onclick=()=>animatePoster(card);
+$("#copy").onclick=async()=>{ try{ await navigator.clipboard.writeText(location.href); toast("链接已复制"); }catch(e){ toast("复制失败，请手动复制地址栏"); } };
+const loadH2C=()=>window.html2canvas?Promise.resolve():new Promise((ok,no)=>{ const sc=document.createElement("script");
+  sc.src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); });
+async function snap(){
+  await loadH2C(); card.classList.remove("anim"); card.querySelector(".shine")?.remove();
+  const tf=card.style.transform; card.style.transform="none";
+  try{ return await html2canvas(card,{width:1080,height:1920,scale:1,backgroundColor:"#141116",useCORS:true}); }
+  finally{ card.style.transform=tf; }
+}
+$("#save").onclick=async()=>{
+  toast("正在生成图片…");
+  try{ const c=await snap(), a=document.createElement("a");
+    a.download=`MJ-SBTI_${String(idx+1).padStart(2,"0")}_${TYPES[idx].yaku}.png`; a.href=c.toDataURL("image/png"); a.click(); toast("已保存，可长按图片分享");
+  }catch(e){ toast("生成失败（需通过 http 打开页面）"); }
+};
+if(navigator.share){ const b=$("#native"); b.hidden=false; b.onclick=()=>navigator.share({title:"雀士人格测试 · MJ-SBTI",text:`我测出的雀士人格是「${TYPES[idx].yaku}｜${TYPES[idx].name}」，你是哪种雀士？`,url:location.href}).catch(()=>{}); }
+</script>
+</body>
+</html>
