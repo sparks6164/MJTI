@@ -150,8 +150,7 @@ $("#save").onclick=async()=>{
   try{
     const c=await snap();
     shotBlob=await new Promise(ok=>c.toBlob(ok,"image/png"));
-    const im=$("#shot img"); if(im.src) URL.revokeObjectURL(im.src);
-    im.src=URL.createObjectURL(shotBlob);
+    $("#shot img").src=c.toDataURL("image/png");   // 用 data: 地址，微信等内置浏览器长按才能识别保存
     $("#shareImg").hidden=!(navigator.canShare&&navigator.canShare({files:[new File([shotBlob],fname(),{type:"image/png"})]}));
     $("#shot").classList.add("on");
   }catch(e){ console.error(e); toast("生成失败，请直接截屏保存"); }
