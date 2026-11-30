@@ -100,15 +100,16 @@ function handHTML(d){
     + calls.map(g=>`<div class="grp call">${g.map(c=>T(c)).join("")}</div>`).join("")
     + (d.win?`<div class="win" data-l="${d.wl||"和了"}">${T(d.win)}</div>`:"");
 }
-/* 伪二维码（上线时替换为真实二维码图片） */
-function qrHTML(seed){
-  const QR=rnd(seed); let qr="";
-  for(let y=0;y<21;y++)for(let x=0;x<21;x++){
-    const lx=x>=14?x-14:x, ly=y>=14?y-14:y, fin=lx<7&&ly<7&&!(x>=14&&y>=14);
-    const on=fin?(lx===0||lx===6||ly===0||ly===6||(lx>=2&&lx<=4&&ly>=2&&ly<=4)):QR()>.52;
-    qr+=`<i class="${on?"":"o"}"></i>`;
-  }
-  return qr;
+/* 二维码：指向测试首页（vendor/qrcode.js，MIT） */
+const SITE_URL="https://sparks6164.github.io/MJTI/";
+let qrCache="";
+function qrHTML(){
+  if(qrCache) return qrCache;
+  if(typeof qrcode!=="function") return "";
+  const q=qrcode(0,"M"); q.addData(SITE_URL); q.make();
+  const n=q.getModuleCount(); let d="";
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++) if(q.isDark(y,x)) d+=`M${x} ${y}h1v1h-1z`;
+  return qrCache=`<svg viewBox="0 0 ${n} ${n}" width="100%" height="100%" shape-rendering="crispEdges"><path fill="#141116" d="${d}"/></svg>`;
 }
 
 /* ---------- 分享卡 ----------

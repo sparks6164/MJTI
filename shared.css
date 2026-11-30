@@ -88,9 +88,8 @@ html,body{background:#0b0a0c;color:var(--ink);font-family:var(--sans)}
 .card .foot .txt b{display:block;font:700 30px var(--serif);letter-spacing:4px;color:var(--ink)}
 .qr{display:flex;align-items:center;gap:26px}
 .qr p{font:500 26px/1.6 var(--sans);color:#cfc6b8;text-align:right}
-.qr .code{width:150px;height:150px;background:#f3ece0;padding:10px;display:grid;grid-template-columns:repeat(21,1fr)}
-.qr .code i{background:#141116}
-.qr .code i.o{background:transparent}
+.qr .code{width:160px;height:160px;background:#f3ece0;padding:10px;flex:none}
+.qr .code svg{display:block}
 
 /* ================= 动效（.card.anim 触发，--d 为延迟） ================= */
 @keyframes aUp{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
