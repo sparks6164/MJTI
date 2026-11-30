@@ -13,7 +13,11 @@
   .screen{display:none;position:relative;min-height:var(--vh,1920px)}
   .screen.on{display:block}
   .frame{position:relative;width:1080px;height:1920px;overflow:hidden}
-  .fixed{display:flex;flex-direction:column;justify-content:center}   /* 定高画面在长屏上垂直居中 */
+  .fixed{flex-direction:column;justify-content:center;align-items:center}
+  .screen.fixed.on{display:flex}
+  .fixed>.frame{zoom:var(--k,1);flex:none}   /* 矮屏手机：定高画面整体缩小，避免需要滚动 */
+  html{-webkit-text-size-adjust:100%}
+  body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}   /* 定高画面在长屏上垂直居中 */
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .frame>.head{position:absolute;left:64px;top:60px}
   .frame>.stick{position:absolute;left:64px;top:186px}
@@ -93,7 +97,7 @@
     clip-path:polygon(0 0,100% 0,calc(100% - 28px) 100%,0 100%);transition:background .15s,transform .15s}
   .opt .t{width:54px;height:91px;flex:none}
   .opt span{font:500 40px/1.4 var(--sans);letter-spacing:1px}
-  .opt:hover{background:rgba(243,236,224,.1)}
+  @media (hover:hover){.opt:hover{background:rgba(243,236,224,.1)}}
   .opt.sel{background:var(--ac);box-shadow:none;transform:translateX(12px)}
   .opt.sel span{color:#fff;font-weight:700}
   .qnav{left:64px;bottom:60px;width:952px;display:flex;justify-content:space-between;align-items:center}
@@ -162,9 +166,9 @@
   .rv.in .bar:nth-child(3) .fill{transition-delay:.64s}
   .rv.in .bar:nth-child(4) .fill{transition-delay:.76s}
   .mate{transition:transform .25s,background .25s}
-  .rv.in .mate:hover{transform:translateX(14px);background:rgba(243,236,224,.08)}
+  @media (hover:hover){.rv.in .mate:hover{transform:translateX(14px);background:rgba(243,236,224,.08)}
   .mate .pic .art{transition:transform .4s}
-  .mate:hover .pic .art{transform:scale(1.08)}
+  .mate:hover .pic .art{transform:scale(1.08)}}
   #result.on .actions{animation:actUp .6s cubic-bezier(.2,.8,.2,1) 3s both}
   @keyframes actUp{from{transform:translateY(100%);opacity:0}}
   .btn{position:relative;overflow:hidden}
@@ -283,6 +287,7 @@ function fit(){
   const z=innerWidth<700?innerWidth/1080:Math.min(innerWidth/1080,innerHeight/1920);
   document.documentElement.style.setProperty("--z",z);
   document.documentElement.style.setProperty("--vh",Math.ceil(innerHeight/z)+"px");
+  document.documentElement.style.setProperty("--k",Math.min(1,innerHeight/z/1920));
 }
 addEventListener("resize",fit); fit();
 
