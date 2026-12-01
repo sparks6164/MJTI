@@ -15,68 +15,49 @@ const Tiles = {
   },
 };
 
-/* ---------- 16 型数据 ----------
-   who 立绘人物，art 立绘路径，ax 人物中心在图宽中的比例（用于居中）
-   hand 手牌，calls 副露，win 和了牌，wl 和了牌上方标注 */
-const TYPES = [
-  {who:"Claude娘",art:"art/01_Claude_chan.png",ax:0.485,c:"门正理守",yaku:"平和",han:"1番",roma:"PINFU",name:"人形 Mortal",
-   desc:"活体牌效复盘器，两面听牌纪律拉满，立直来了<em>秒切现物</em>。",hand:"234m567p3456678s",win:"9s"},
-  {who:"八木唯",art:"art/02_Yui_Yagi.png",ax:0.482,c:"门正理攻",yaku:"立直",han:"1番",roma:"RIICHI",name:"千点棒慈善家",
-   desc:"不管手牌多素，听牌先拍根棒子宣示主权，<em>放铳是下巡的事</em>。",hand:"345m22p678p456s99s",win:"2p"},
-  {who:"东横桃子",art:"art/03_Momoko_Toyoko.png",ax:0.488,c:"门正玄守",yaku:"门前清自摸和",han:"1番",roma:"MENZEN TSUMO",name:"东横桃子",
-   desc:"存在感归零的默听老阴逼，悄无声息摸死，胡完还要发个<em>「失礼了」</em>。",hand:"123789m456p3356s",win:"7s",wl:"自摸"},
-  {who:"片冈优希",art:"art/04_Yuki_Kataoka.png",ax:0.525,c:"门正玄攻",yaku:"天和",han:"役满",roma:"TENHOU",name:"发牌姬亲儿子",
-   desc:"配牌直接和了，连立直棒和摸牌步骤都省了，<em>纯血统玄学天花板</em>。",hand:"111m234567p789s11z",win:"",sig:"1z"},
-  {who:"一姬",art:"art/05_Ichihime.png",ax:0.502,c:"副正理守",yaku:"断幺九",han:"1番",roma:"TANYAO",name:"1000点速逃保安",
-   desc:"闻到危险立刻吃碰速和过庄避险，别人做役满你恰 1000 点，<em>专毁梦想</em>。",hand:"345p456s6s",calls:["234m","567m"],win:"6s"},
-  {who:"三上千织",art:"art/06_Chiori_Mikami.png",ax:0.512,c:"副正理攻",yaku:"清一色",han:"5番",roma:"CHINITSU",name:"听啥自己都算不清",
-   desc:"副露一路染透多面听，算牌算到烧干 CPU，胡了才发现<em>差点振听</em>。",hand:"2345567p",calls:["888p","111p"],win:"8p"},
-  {who:"天江衣",art:"art/07_Koromo_Amae.png",ax:0.48,c:"副正玄守",yaku:"海底摸月",han:"1番",roma:"HAITEI",name:"天江衣",
-   desc:"整局都在苟，专等最后一巡<em>月圆之夜绝杀</em>，主打一个牌桌压迫感。",hand:"123m456m78p22s",calls:["777z"],win:"9p",wl:"海底"},
-  {who:"北原莉莉",art:"art/08_Lily_Kitahara.png",ax:0.469,c:"副正玄攻",yaku:"大三元",han:"役满",roma:"DAISANGEN",name:"包牌判官",
-   desc:"中发白明牌亮出，直接给全桌下达包牌警告，<em>谁敢切生张就送走谁</em>。",hand:"23m44p",calls:["555z","666z","777z"],win:"1m",sig:"7z"},
-  {who:"竹井久",art:"art/09_Hisa_Takei.png",ax:0.427,c:"门奇理守",yaku:"七对子",han:"2番",roma:"CHIITOITSU",name:"地狱单骑艺术家",
-   desc:"不走常规四面子，全手现物点不了炮，最后<em>单骑绝张白板</em>送走一家。",hand:"1199m2255p88s115z",win:"5z",wl:"单骑"},
-  {who:"宫永照",art:"art/10_Teru_Miyanaga.png",ax:0.598,c:"门奇理攻",yaku:"九莲宝灯",han:"役满",roma:"CHUUREN POUTOU",name:"阳寿兑换商",
-   desc:"把一门花色焊死在手里，宁可放铳三万六也要追九面听，<em>胡完先查阳寿</em>。",hand:"1112345678999m",win:"5m"},
-  {who:"卡维",art:"art/11_Kavi.png",ax:0.387,c:"门奇玄守",yaku:"流局满贯",han:"满贯",roma:"NAGASHI MANGAN",name:"牌河画符大师",
-   desc:"全程假装弃和切幺九，其实在牌河里偷偷布阵，<em>流局翻牌震惊三家</em>。",hand:"9m1p4z9s1m7z2z9p1s5z3z",win:"",sig:"9m"},
-  {who:"赤木茂",art:"art/12_Akagi_Shigeru.png",ax:0.554,c:"门奇玄攻",yaku:"国士无双",han:"役满",roma:"KOKUSHI MUSOU",name:"九种九牌我偏不流",
-   desc:"迎着三家立直狂切中张，再烂的起手都能看出<em>十三幺的浪漫</em>。",hand:"19m19p19s1234567z",win:"7z",wl:"十三面"},
-  {who:"斋藤治",art:"art/13_Saito_Osamu.png",ax:0.559,c:"副奇理守",yaku:"混一色",han:"2番",roma:"HONITSU",name:"字牌防弹衣",
-   desc:"边染手边留字牌兜底，进可满贯暴击、退可安牌弃和，<em>三家不敢动弹</em>。",hand:"123s567s99s11z",calls:["555z"],win:"1z"},
-  {who:"二之宫花",art:"art/14_Hana_Ninomiya.png",ax:0.47,c:"副奇理攻",yaku:"绿一色",han:"役满",roma:"RYUUIISOU",name:"全桌最绿的男人",
-   desc:"眼里只有 23468 索和发财，多一点红都嫌脏，<em>极度挑食的环保战神</em>。",hand:"223344s66s88s",calls:["666z"],win:"8s",sig:"6z"},
-  {who:"宫永咲",art:"art/15_Saki_Miyanaga.png",ax:0.412,c:"副奇玄守",yaku:"岭上开花",han:"1番",roma:"RINSHAN KAIHOU",name:"宫永咲",
-   desc:"表面稳健控分打正负零，背地里偷偷开杠，<em>摸出岭上牌精准收割</em>。",hand:"234m567m33s78s",calls:["4444p"],win:"6s",wl:"岭上"},
-  {who:"福姬",art:"art/16_Fuki.png",ax:0.449,c:"副奇玄攻",yaku:"四杠子",han:"役满",roma:"SUUKANTSU",name:"开杠永动机",
-   desc:"见杠就开、宝牌翻到桌布放不下，<em>不是胡出役满就是强行四杠散了</em>。",hand:"1z",calls:["1111m","5555p","9999s","7777z"],win:"1z",wl:"单骑"},
-];
-
-/* 主题色：按 门/副 × 正/奇 分四组 */
-const THEMES = {
-  "门正":["#e0344d","#6e1022"],  // 绯红
-  "副正":["#e39a2f","#6a3a08"],  // 琥珀
-  "门奇":["#9a5cf0","#3a1a6e"],  // 堇紫
-  "副奇":["#22b58a","#0b4a3a"],  // 翡翠
-};
-const AXES = [["门清","副露"],["正统","奇手"],["理论","玄学"],["防守","进攻"]];
-const AXC = [["门","副"],["正","奇"],["理","玄"],["守","攻"]];  // 类型代码用字
-
-
-/* ---------- 计分 ----------
-   每轴得分 s ∈ [-AXMAX, AXMAX]，正 = 左侧（门清/正统/理论/防守） */
-const AXMAX = 12;
-function codeOf(s){ return s.map((v,k)=>AXC[k][v>=0?0:1]).join(""); }
-function typeIndex(s){ return TYPES.findIndex(d=>d.c===codeOf(s)); }
-/* 与某型的相似度：用户各轴归一化值与该型 ±1 的平均距离 */
-function similarity(s,i){
-  const c=TYPES[i].c;
-  const dist=s.reduce((a,v,k)=>a+Math.abs(v/AXMAX-(c[k]===AXC[k][0]?1:-1)),0)/4;
-  return Math.round((1-dist/2)*100);
+/* ---------- 六轴计分（数据见 proto.js / types.js，引擎见 engine.js）----------
+   公开四轴：攻守 打速 理玄 竞娱；隐藏两轴：正奇 门副。正数 = 攻/打/理/竞/正/门。 */
+const AXES = [["进攻","防守"],["打点","速度"],["理论","玄学"],["竞技","娱乐"]];
+const AXN = [["攻击","防守"],["打点","速度"],["理论","玄学"],["竞技","娱乐"]];
+const AXK = ["a","d","l","j","z","m"];
+function rawOf(arr){ const o={}; AXK.forEach((k,n)=>o[k]=+arr[n]||0); return o; }
+/* raw：{a,d,l,j,z,m} 原始分；返回 {x 归一化六维, rank 排序, i 最终类型, disp 融合展示分} */
+function resolve(raw){
+  const x=Engine.norm(raw,{a:100,d:100,l:100,j:100,z:100,m:100}), rank=Engine.rank(x);
+  return {x, rank, i:rank[0].i, disp:Engine.display(x,rank[0].i)};
 }
-/* 命中侧百分比（50~100） */
-function hitPct(s){ return s.map(v=>Math.round(50+50*Math.abs(v)/AXMAX)); }
+/* 与第 j 型的契合度：6 维加权平均距离 */
+function similarity(r,j){
+  const p=PROTO[j]; let d=0,w=0;
+  AXK.forEach((k,n)=>{ const wt=Engine.W[k]; d+=wt*Math.abs(r.x[n]-p[k]); w+=wt; });
+  return Math.round((1-d/w/2)*100);
+}
+/* 六轴全称（前四公开，后二隐藏） */
+const AXALL = [...AXES,["正统","奇手"],["门清","副露"]];
+/* 每轴倾向，分享卡与牌风解析共用同一套数字：
+   pos 命中左侧（攻/打/理/竞/正/门）；公开轴跟随最终人格，隐藏轴跟随本人得分
+   pct 命中侧百分比 51~100 = 50 + 50 × 该轴归一化得分在命中侧的投影 */
+function axisLean(r){
+  return AXK.map((k,n)=>{
+    const pos=n<4?PROTO[r.i][k]>0:r.x[n]>=0, v=(pos?1:-1)*r.x[n];
+    return {pos, pct:Math.round(50+50*Math.max(0.02,Math.min(1,v)))};
+  });
+}
+
+/* ---------- 抽题：按 plan 每轴随机抽题，按出场段 t 排序（1 开场 → 2 中段 → 3 收尾），
+   同段内随机；同一主轴不连续出现 3 次。返回 pool 下标数组 ---------- */
+function shuf(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function drawRound(pool,plan){
+  const by={}; pool.forEach((q,i)=>(by[q.ax]=by[q.ax]||[]).push(i));
+  const pick=[]; for(const k in plan) pick.push(...shuf(by[k]||[]).slice(0,plan[k]));
+  const tier=i=>pool[i].t||2;
+  let o=pick;
+  for(let t=0;t<300;t++){
+    o=[1,2,3].flatMap(v=>shuf(pick.filter(i=>tier(i)===v)));
+    if(!o.some((v,n)=>n>1&&pool[v].ax===pool[o[n-1]].ax&&pool[v].ax===pool[o[n-2]].ax)) break;
+  }
+  return o;
+}
 
 /* ---------- 立绘适配 ----------
    data-ax 人物中心比例，data-cx 目标中心 x，data-w/data-h 最小宽高，最多放大 2 倍 */
@@ -116,9 +97,9 @@ function qrHTML(){
    s 为四轴得分；不传则为图鉴模式（不显示契合度与分数，只显示编号与牌风） */
 function posterHTML(i,s){
   const d=TYPES[i], no=String(i+1).padStart(2,"0"), T=Tiles.svg;
-  const pct=s&&hitPct(s), top=pct&&pct.indexOf(Math.max(...pct));
+  const res=s&&resolve(rawOf(s)), pct=res&&axisLean(res).slice(0,4).map(o=>o.pct), top=pct&&pct.indexOf(Math.max(...pct));
   const stats=AXES.map(([l,r],k)=>{
-    const hit=d.c[k]===AXC[k][0]?l:r, other=hit===l?r:l;
+    const pos=PROTO[i][AXK[k]]>0, hit=pos?l:r, other=pos?r:l;
     return `<div class="st ${pct&&k===top?"hi":""}"><b>${pct?pct[k]:hit}</b><span>${pct?`<i>${hit}</i> / ${other}`:`vs ${other}`}</span></div>`;
   }).join("");
   const yakuSize=Math.min(160,Math.floor(780/[...d.yaku].length));
@@ -134,7 +115,7 @@ function posterHTML(i,s){
     <div class="abs romaWm" style="font-size:${romaSize}px">${d.roma}</div>
     ${artImg(d)}
     <div class="abs fade"></div>
-    ${s?`<div class="abs match">${similarity(s,i)}<small>%</small></div><div class="abs mlabel">契合度<span>MATCH</span></div>`
+    ${s?`<div class="abs match">${similarity(res,i)}<small>%</small></div><div class="abs mlabel">契合度<span>MATCH</span></div>`
        :`<div class="abs match">${no}<small>/16</small></div><div class="abs mlabel">人格编号<span>TYPE</span></div>`}
     <div class="abs yaku" style="font-size:${yakuSize}px">${d.yaku}</div>
     <div class="abs meta"><span class="han ${/役满|满贯/.test(d.han)?"ym":""}">${d.han}</span>${d.roma}</div>
@@ -154,6 +135,10 @@ function renderPoster(el,i,s){
   el.innerHTML=posterHTML(i,s);
   const h=el.querySelector(".hand"), over=h.scrollWidth/952;
   h.style.transform=over>1?`scale(${1/over})`:"";
+  /* 简介过长时缩小字号，避免压到手牌上方的「和了」标注（按字数估算，隐藏状态下也可用） */
+  const d=el.querySelector(".desc"), len=[...d.textContent].length;
+  let f=38; while(f>26 && Math.ceil(len*f/950)*f*1.6>156) f--;
+  d.style.fontSize=f+"px"; d.style.lineHeight=1.6;
 }
 
 /* ---------- 分享卡动效：重放入场动画、数字滚动、手牌逐张落下 ---------- */

@@ -64,7 +64,7 @@ html,body{background:#0b0a0c;color:var(--ink);font-family:var(--sans)}
 .meme span{background:#0b0a0c;color:var(--mute);font:500 26px/64px var(--sans);letter-spacing:6px;padding:0 18px}
 .meme b{background:var(--ac);color:#fff;font:900 40px/64px var(--serif);letter-spacing:3px;padding:0 40px 0 20px}
 
-.card .desc{left:64px;top:1150px;width:952px;font:500 38px/1.65 var(--serif);color:#e8e0d2}
+.card .desc{left:64px;top:1128px;width:952px;font:500 38px/1.65 var(--serif);color:#e8e0d2}
 .desc em{font-style:normal;color:var(--ac)}
 
 .card .hand{left:64px;top:1350px;width:952px;height:130px;transform-origin:left bottom}

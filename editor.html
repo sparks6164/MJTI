@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MJTI 题库编辑器</title>
+<style>
+  :root{--bg:#141116;--panel:#1d1a20;--ink:#f3ece0;--mute:#8d8590;--rule:rgba(243,236,224,.14);--ac:#e0344d;--warn:#e39a2f;--ok:#22b58a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#0e0c10;border-bottom:1px solid var(--rule)}
+  header h1{font-size:16px;margin:0 12px 0 0}
+  header .st{margin-left:auto;color:var(--mute);font-size:12px}
+  button,select,input,textarea{font:inherit;color:var(--ink);background:#26222a;border:1px solid var(--rule);border-radius:4px}
+  button{padding:5px 10px;cursor:pointer} button:hover{background:#332e38}
+  button.pri{background:var(--ac);border-color:var(--ac)} button.del{color:#ff8a9a}
+  main{display:grid;grid-template-columns:300px 1fr 330px;gap:12px;padding:12px;align-items:start}
+  .box{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:12px}
+  .box h2{font-size:13px;margin:0 0 8px;color:var(--mute);font-weight:600;letter-spacing:1px}
+  .plan{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 10px;margin-bottom:6px}
+  .plan label{display:flex;flex-direction:column;font-size:12px;color:var(--mute)}
+  .plan input{width:100%;padding:3px 6px}
+  .list{max-height:calc(100vh - 300px);overflow:auto;margin-top:8px}
+  .item{display:flex;gap:6px;align-items:center;padding:6px;border-radius:4px;cursor:pointer;border:1px solid transparent}
+  .item:hover{background:#26222a} .item.on{border-color:var(--ac);background:#2a1d22}
+  .tag{flex:none;font-size:11px;padding:0 5px;border-radius:3px;background:#332e38;color:var(--mute)}
+  .tag.ax{color:var(--ink)}
+  .item .q{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dot{flex:none;width:8px;height:8px;border-radius:50%}
+  .dot.err{background:var(--ac)} .dot.warn{background:var(--warn)}
+  .row{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  .row>label{color:var(--mute);min-width:56px}
+  textarea{width:100%;min-height:60px;padding:6px;resize:vertical}
+  input.txt{flex:1;min-width:200px;padding:5px 6px}
+  .cnt{font-size:12px;color:var(--mute)} .cnt.over{color:var(--warn)}
+  .hand{display:flex;gap:2px;min-height:40px;align-items:center}
+  .hand img{height:38px}
+  table{border-collapse:collapse;width:100%}
+  th,td{padding:4px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle}
+  th{font-size:12px;color:var(--mute);font-weight:500;white-space:nowrap}
+  th.main,td.main{background:rgba(224,52,77,.12)}
+  td input.n{width:44px;padding:3px;text-align:center}
+  td.ot{width:100%} td.ot input.txt{width:100%;min-width:0}
+  .issues{margin:0;padding-left:18px} .issues li{margin:2px 0}
+  .issues .err{color:#ff8a9a} .issues .warn{color:var(--warn)}
+  .dist .r{display:flex;align-items:center;gap:6px;font-size:12px;margin:2px 0}
+  .dist .r b{flex:none;width:76px;font-weight:500}
+  .dist .r i{display:block;height:10px;background:var(--ok)}
+  .dist .r.hi i{background:var(--warn)} .dist .r.lo i{background:var(--ac)}
+  .hint{color:var(--mute);font-size:12px;margin:6px 0 0}
+  .empty{color:var(--mute);padding:40px;text-align:center}
+  .tab{display:none} .tab.on{display:block}
+  #tabs{display:flex;gap:2px;padding:0 16px;background:#0e0c10;border-bottom:1px solid var(--rule)}
+  #tabs button{border:0;border-radius:0;background:none;padding:10px 18px;color:var(--mute)}
+  #tabs button.on{color:var(--ink);box-shadow:inset 0 -2px var(--ac)}
+  .page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px;align-items:start}
+  .page .wide{grid-column:1/-1}
+  .kv{display:grid;grid-template-columns:96px repeat(6,1fr);gap:4px 6px;align-items:center}
+  .kv input{width:100%;padding:3px 5px}
+  .meter{position:relative;height:12px;background:#26222a;border-radius:2px}
+  .meter i{position:absolute;top:0;bottom:0;background:var(--ok)}
+  pre.code{white-space:pre-wrap;word-break:break-all;background:#0e0c10;border:1px solid var(--rule);padding:8px;border-radius:4px;max-height:420px;overflow:auto;font:12px/1.5 ui-monospace,monospace}
+</style>
+</head>
+<body>
+<header>
+  <h1>MJTI 题库编辑器</h1>
+  <button id="add">＋ 新增题目</button>
+  <button id="preview" class="pri">预览草稿</button>
+  <button id="export">导出 questions.js</button>
+  <button id="copy">复制代码</button>
+  <button id="import">导入</button><input id="file" type="file" accept=".js" hidden>
+  <button id="reset" class="del">放弃草稿</button>
+  <span class="st" id="st"></span>
+</header>
+<nav id='tabs'>
+  <button class='on' data-t='q'>题库</button><button data-t='score'>平衡与计分</button><button data-t='types'>人格与役种</button><button data-t='ai'>AI 调整与导出</button>
+</nav>
+<script>
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+b.dataset.t));window.dispatchEvent(new CustomEvent('tab',{detail:b.dataset.t}));};
+</script>
+<section class="tab on" id="tab-q">
+<main>
+  <div class="box">
+    <h2>每轮抽题配额（共 <span id="qn"></span> 题）</h2>
+    <div class="plan" id="plan"></div>
+    <div class="row" style="margin:8px 0 0">
+      <select id="filter"></select>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+  <div class="box" id="ed"></div>
+  <div>
+    <div class="box"><h2>题库检查</h2><ul class="issues" id="global"></ul></div>
+    <div class="box" style="margin-top:12px">
+      <h2>分布模拟</h2>
+      <button id="sim">随机作答 5000 轮</button>
+      <div class="dist" id="dist"></div>
+      <p class="hint">随机作答只检查题库结构（每型能否测出、有无明显扎堆），不代表真实玩家分布。</p>
+    </div>
+  </div>
+</main>
+</section>
+<section class="tab" id="tab-score"></section>
+<section class="tab" id="tab-types"></section>
+<section class="tab" id="tab-ai"></section>
+
+<script src="proto.js"></script>
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script src="types.js"></script>
+<script src="shared.js"></script>
+<script src="questions.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const AX={a:["攻守","攻","守"],d:["打速","打","速"],l:["理玄","理","玄"],j:["竞娱","竞","娱"],z:["正奇","正","奇"],m:["门副","门","副"]};
+const KS=Object.keys(AX), TIER={1:"开场",2:"中段",3:"收尾"}, LET="ABCD";
+const LIM={q:36,o:26};
+const KEY="mj-pool-draft";
+const clone=o=>JSON.parse(JSON.stringify(o));
+let pool, plan, sel=0, ts=0;
+
+/* ---------- 载入：有草稿用草稿，否则用 questions.js ---------- */
+function fromFile(){ pool=clone(POOL); plan=clone(QPLAN); ts=0; }
+try{ const d=JSON.parse(localStorage.getItem(KEY)); if(d&&d.pool){ pool=d.pool; plan=d.plan; ts=d.ts; } else fromFile(); }catch(e){ fromFile(); }
+
+let saveT=0;
+function persist(){
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{ ts=Date.now(); localStorage.setItem(KEY,JSON.stringify({pool,plan,ts})); status(); },300);
+}
+function status(){ $("#st").textContent=ts?`草稿已自动保存 ${new Date(ts).toLocaleTimeString()} · 导出后才会改动网站`:"当前为 questions.js 原版"; }
+
+/* ---------- 检查 ---------- */
+function tileIssues(h){
+  const out=[]; if(!h) return out;
+  if(/[^0-9mpsz]/.test(h)) out.push(["err","手牌含非法字符（只能用数字和 m p s z）"]);
+  const t=Tiles.parse(h), c={};
+  t.forEach(x=>{ const k=(x[0]==="0"?"5":x[0])+x[1]; c[k]=(c[k]||0)+1; if(x[1]==="z"&&(+x[0]<1||+x[0]>7)) out.push(["err",`字牌 ${x} 不存在`]); });
+  Object.entries(c).forEach(([k,n])=>{ if(n>4) out.push(["err",`${k} 出现 ${n} 张，超过 4 张`]); });
+  if(t.length!==13&&t.length!==14) out.push(["warn",`手牌 ${t.length} 张（通常 13 或 14 张）`]);
+  return out;
+}
+function qIssues(q){
+  const out=[], m=q.ax;
+  if(!q.q.trim()) out.push(["err","题目为空"]);
+  if([...q.q].length>LIM.q) out.push(["warn",`题目 ${[...q.q].length} 字，超过 ${LIM.q}`]);
+  q.o.forEach(([t,s],i)=>{
+    if(!t.trim()) out.push(["err",`选项${LET[i]}为空`]);
+    if([...t].length>LIM.o) out.push(["warn",`选项${LET[i]} ${[...t].length} 字，超过 ${LIM.o}`]);
+    if(!s[m]) out.push(["warn",`选项${LET[i]}没有主轴（${AX[m][0]}）分`]);
+    Object.entries(s).forEach(([k,v])=>{ if(Math.abs(v)>3) out.push(["err",`选项${LET[i]} ${AX[k][0]} ${v} 超出 ±3`]); });
+  });
+  const v=q.o.map(([,s])=>s[m]||0), hi=Math.max(...v), lo=Math.min(...v);
+  if(hi<=0||lo>=0) out.push(["err",`主轴分全在一侧，测不出另一侧`]);
+  else if(hi!==-lo) out.push(["warn",`主轴两端不对称（+${hi} / ${lo}）`]);
+  return out.concat(tileIssues(q.hand));
+}
+function level(iss){ return iss.some(x=>x[0]==="err")?"err":iss.length?"warn":""; }
+
+function globalIssues(){
+  const out=[];
+  KS.forEach(k=>{
+    const n=pool.filter(q=>q.ax===k).length;
+    if(n<plan[k]) out.push(["err",`${AX[k][0]}：题池只有 ${n} 题，少于配额 ${plan[k]}`]);
+    else if(n===plan[k]&&n) out.push(["warn",`${AX[k][0]}：题池 ${n} 题 = 配额，每轮都是同一批题`]);
+    /* 随机作答时该轴的平均偏向（每题选项平均分累加 / 满分），扣除 engine.js 的居中偏移 CENTER 后仍超过 8% 才提示 */
+    let mean=0,mx=0; pool.forEach(q=>{ const v=q.o.map(([,s])=>s[k]||0); mean+=v.reduce((a,b)=>a+b,0)/4; mx+=Math.max(...v.map(Math.abs)); });
+    const bias=mx?mean/mx-Engine.CENTER[k]:0;
+    if(Math.abs(bias)>0.08) out.push(["warn",`${AX[k][0]}：扣除居中偏移后仍偏向「${bias>0?AX[k][1]:AX[k][2]}」${Math.round(100*Math.abs(bias))}%，随机作答会往这一侧倒。调选项分值，或改 engine.js 的 CENTER.${k}`]);
+  });
+  if(!pool.some(q=>(q.t||2)===1)) out.push(["warn","没有开场题（t=1），第一题可能是读图或梗题"]);
+  const bad=pool.filter(q=>level(qIssues(q))==="err").length;
+  if(bad) out.push(["err",`${bad} 道题有错误（列表里红点）`]);
+  if(!out.length) out.push(["ok","没有发现问题"]);
+  return out;
+}
+
+/* ---------- 渲染 ---------- */
+function renderPlan(){
+  $("#plan").innerHTML=KS.map(k=>`<label>${AX[k][0]}${k==="z"||k==="m"?"（隐藏）":""} · 池 ${pool.filter(q=>q.ax===k).length} 题<input type="number" min="0" max="12" data-k="${k}" value="${plan[k]||0}"></label>`).join("");
+  $("#qn").textContent=KS.reduce((n,k)=>n+Math.min(plan[k]||0,pool.filter(q=>q.ax===k).length),0);
+}
+function renderFilter(){
+  const v=$("#filter").value||"all";
+  $("#filter").innerHTML=`<option value="all">全部题目（${pool.length}）</option>`+KS.map(k=>`<option value="${k}">${AX[k][0]}</option>`).join("")+`<option value="bad">只看有问题的</option>`;
+  $("#filter").value=v;
+}
+function renderList(){
+  const f=$("#filter").value||"all";
+  $("#list").innerHTML=pool.map((q,i)=>[q,i]).filter(([q])=>f==="all"||q.ax===f||(f==="bad"&&level(qIssues(q)))).map(([q,i])=>{
+    const lv=level(qIssues(q));
+    return `<div class="item ${i===sel?"on":""}" data-i="${i}"><span class="tag ax">${AX[q.ax][0]}</span><span class="tag">${TIER[q.t||2]}</span><span class="q">${esc(q.q)||"（空）"}</span>${lv?`<span class="dot ${lv}"></span>`:""}</div>`;
+  }).join("")||`<div class="empty">没有题目</div>`;
+}
+function renderGlobal(){ $("#global").innerHTML=globalIssues().map(([l,t])=>`<li class="${l}">${t}</li>`).join(""); }
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+
+function renderEd(){
+  const q=pool[sel];
+  if(!q){ $("#ed").innerHTML=`<div class="empty">题库为空，点「新增题目」</div>`; return; }
+  const iss=qIssues(q);
+  $("#ed").innerHTML=`
+    <div class="row"><label>主轴</label><select data-f="ax">${KS.map(k=>`<option value="${k}" ${q.ax===k?"selected":""}>${AX[k][0]}（+${AX[k][1]} / −${AX[k][2]}）${k==="z"||k==="m"?" · 隐藏":""}</option>`).join("")}</select>
+      <label>出场段</label><select data-f="t">${[1,2,3].map(t=>`<option value="${t}" ${(q.t||2)===t?"selected":""}>${t} ${TIER[t]}</option>`).join("")}</select>
+      <span style="margin-left:auto"></span><button id="dup">复制本题</button><button id="del" class="del">删除本题</button></div>
+    <div class="row"><label>题目</label><span class="cnt ${[...q.q].length>LIM.q?"over":""}" id="qc">${[...q.q].length} / ${LIM.q} 字</span></div>
+    <textarea data-f="q">${esc(q.q)}</textarea>
+    <div class="row" style="margin-top:10px"><label>手牌</label><input class="txt" data-f="hand" value="${esc(q.hand||"")}" placeholder="可选，如 123m456p789s1122z"></div>
+    <div class="hand" id="hp">${handPrev(q.hand)}</div>
+    <table style="margin-top:10px"><tr><th>选项</th><th>文案</th>${KS.map(k=>`<th class="${k===q.ax?"main":""}" title="正 = ${AX[k][1]}，负 = ${AX[k][2]}">${AX[k][1]}${AX[k][2]}</th>`).join("")}</tr>
+      ${q.o.map(([t,s],i)=>`<tr><td>${LET[i]}</td><td class="ot"><input class="txt" data-o="${i}" value="${esc(t)}"><div class="cnt ${[...t].length>LIM.o?"over":""}">${[...t].length} 字</div></td>
+        ${KS.map(k=>`<td class="${k===q.ax?"main":""}"><input class="n" type="number" min="-3" max="3" step="1" data-o="${i}" data-k="${k}" value="${s[k]||""}"></td>`).join("")}</tr>`).join("")}
+    </table>
+    <p class="hint">分值：正数 = 左侧（攻/打/理/竞/正/门），负数 = 右侧；空 = 0。高亮列是主轴，建议四个选项为 +3 +1 −1 −3。</p>
+    <h2 style="margin-top:14px">本题检查</h2>
+    <ul class="issues" id="qi">${iss.length?iss.map(([l,t])=>`<li class="${l}">${t}</li>`).join(""):`<li>没有问题</li>`}</ul>`;
+}
+function handPrev(h){
+  if(!h) return `<span class="cnt">无手牌</span>`;
+  const t=Tiles.parse(h);
+  return t.map(c=>Tiles.svg(c,"")).join("")+`<span class="cnt" style="margin-left:8px">${t.length} 张</span>`;
+}
+function refresh(full){ renderPlan(); renderFilter(); renderList(); renderGlobal(); if(full) renderEd(); }
+
+/* ---------- 编辑 ---------- */
+$("#ed").addEventListener("input",e=>{
+  const q=pool[sel], el=e.target;
+  if(el.dataset.f){
+    const f=el.dataset.f;
+    if(f==="t") q.t=+el.value;
+    else if(f==="hand"){ if(el.value.trim()) q.hand=el.value.trim(); else delete q.hand; $("#hp").innerHTML=handPrev(q.hand); }
+    else q[f]=el.value;
+    if(f==="q") { const n=[...q.q].length; $("#qc").textContent=`${n} / ${LIM.q} 字`; $("#qc").className="cnt"+(n>LIM.q?" over":""); }
+  } else if(el.dataset.o!=null){
+    const o=q.o[+el.dataset.o];
+    if(el.dataset.k){ const v=Math.round(+el.value)||0; if(v) o[1][el.dataset.k]=v; else delete o[1][el.dataset.k]; }
+    else { o[0]=el.value; const c=el.nextElementSibling, n=[...el.value].length; c.textContent=n+" 字"; c.className="cnt"+(n>LIM.o?" over":""); }
+  }
+  persist(); renderList(); renderGlobal(); renderQi();
+});
+/* 只有主轴、出场段变化时整块重绘（其余字段重绘会打断 Tab 切换） */
+$("#ed").addEventListener("change",e=>{
+  const f=e.target.dataset.f;
+  if(f==="ax"){ pool[sel].ax=e.target.value; persist(); refresh(true); }
+  else if(f==="t") refresh(true);
+});
+function renderQi(){ const iss=qIssues(pool[sel]); $("#qi").innerHTML=iss.length?iss.map(([l,t])=>`<li class="${l}">${t}</li>`).join(""):`<li>没有问题</li>`; }
+$("#ed").addEventListener("click",e=>{
+  if(e.target.id==="dup"){ pool.splice(sel+1,0,clone(pool[sel])); sel++; persist(); refresh(true); }
+  if(e.target.id==="del"&&confirm("删除这道题？")){ pool.splice(sel,1); sel=Math.max(0,Math.min(sel,pool.length-1)); persist(); refresh(true); }
+});
+$("#list").addEventListener("click",e=>{ const it=e.target.closest(".item"); if(it){ sel=+it.dataset.i; renderList(); renderEd(); } });
+$("#filter").addEventListener("change",renderList);
+$("#plan").addEventListener("input",e=>{ const k=e.target.dataset.k; if(k){ plan[k]=Math.max(0,Math.round(+e.target.value)||0); persist(); $("#qn").textContent=KS.reduce((n,k)=>n+Math.min(plan[k]||0,pool.filter(q=>q.ax===k).length),0); renderGlobal(); } });
+$("#add").onclick=()=>{
+  const ax=$("#filter").value in AX?$("#filter").value:"a";
+  pool.push({ax,t:2,q:"",o:[["",{[ax]:3}],["",{[ax]:1}],["",{[ax]:-1}],["",{[ax]:-3}]]});
+  sel=pool.length-1; persist(); refresh(true);
+};
+
+/* ---------- 模拟：与 index.html 相同的抽题与计分 ---------- */
+$("#sim").onclick=()=>{
+  const N=5000, cnt=new Array(16).fill(0); let first1=0;
+  for(let n=0;n<N;n++){
+    const r=drawRound(pool,plan); if((pool[r[0]]||{}).t===1) first1++;
+    const s={a:0,d:0,l:0,j:0,z:0,m:0}, mx={a:0,d:0,l:0,j:0,z:0,m:0};
+    r.forEach(i=>{ const q=pool[i], o=q.o[Math.floor(Math.random()*4)][1];
+      for(const k in o) s[k]+=o[k];
+      for(const k in mx) mx[k]+=Math.max(0,...q.o.map(([,v])=>Math.abs(v[k]||0))); });
+    cnt[resolve(rawOf(AXK.map(k=>mx[k]?Math.round(100*s[k]/mx[k]):0))).i]++;
+  }
+  const p=cnt.map(c=>100*c/N), top=Math.max(...p);
+  $("#dist").innerHTML=p.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).map(([v,i])=>
+    `<div class="r ${v>10?"hi":v<3?"lo":""}"><b>${TYPES[i].yaku}</b><i style="width:${v/top*160}px"></i>${v.toFixed(1)}%</div>`).join("")
+    +`<p class="hint">最高 ${top.toFixed(1)}% · 最低 ${Math.min(...p).toFixed(1)}% · 首题为开场题 ${(100*first1/N).toFixed(0)}%。目标单型 3%~10%（黄 = 偏高，红 = 偏低）。</p>`;
+};
+
+/* ---------- 导出 / 导入 / 预览 / 重置 ---------- */
+const sc=s=>"{"+KS.filter(k=>s[k]).map(k=>`${k}:${s[k]}`).join(",")+"}";
+function code(){
+  const head=`/* 题库（六轴版）。由 editor.html 导出，可继续用编辑器修改后覆盖本文件。
+   ax：主轴 a 攻守 / d 打速 / l 理玄 / j 竞娱 / z 正奇(隐藏) / m 门副(隐藏)
+   t：出场段 1 开场（轻松、好代入）/ 2 中段（读图、实战）/ 3 收尾（哲学、梗题）
+   o：四个选项 [文案, {轴:分值}]；正数 = 攻/打/理/竞/正/门，负数 = 守/速/玄/娱/奇/副
+   hand（可选）：题面手牌，m 万 p 筒 s 索 z 字（1-7z 东南西北白发中） */
+
+/* 每轮从题池按轴抽题的数量，合计即每轮题数 */
+const QPLAN = {${KS.map(k=>`${k}:${plan[k]||0}`).join(", ")}};
+
+/* 题池：每轮按 QPLAN 抽题，按出场段排序（见 shared.js 的 drawRound） */
+const POOL = [
+`;
+  const body=KS.map(k=>`  /* ===== ${AX[k][0]} ${k} ===== */\n`+pool.filter(q=>q.ax===k).map(q=>
+    `  {ax:'${q.ax}', t:${q.t||2}, q:${JSON.stringify(q.q)},${q.hand?` hand:${JSON.stringify(q.hand)},`:""}\n   o:[${q.o.map(([t,s])=>`[${JSON.stringify(t)},${sc(s)}]`).join(",")}]},`).join("\n")).join("\n");
+  return head+body+"\n];\n";
+}
+$("#export").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([code()],{type:"text/javascript"}));
+  a.download="questions.js"; a.click(); URL.revokeObjectURL(a.href);
+};
+$("#copy").onclick=async()=>{ try{ await navigator.clipboard.writeText(code()); $("#st").textContent="代码已复制"; }catch(e){ alert("复制失败，请用「导出」"); } };
+$("#import").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ const r=new Function(await f.text()+";return {POOL,QPLAN};")(); pool=clone(r.POOL); plan=clone(r.QPLAN); sel=0; persist(); refresh(true); }
+  catch(err){ alert("无法读取：需要是本项目的 questions.js\n"+err.message); }
+  e.target.value="";
+};
+$("#preview").onclick=()=>{ clearTimeout(saveT); ts=Date.now(); localStorage.setItem(KEY,JSON.stringify({pool,plan,ts})); status(); window.open("index.html?draft#q"); };
+$("#reset").onclick=()=>{ if(confirm("放弃草稿，恢复为 questions.js 里的题库？")){ localStorage.removeItem(KEY); fromFile(); sel=0; status(); refresh(true); } };
+
+status(); refresh(true);
+</script>
+<script src='ed-balance.js'></script>
+<script src='ed-types.js'></script>
+<script src='ed-ai.js'></script>
+</body>
+</html>

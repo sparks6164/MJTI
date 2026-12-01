@@ -136,6 +136,8 @@
   .bar .track::after{content:"";position:absolute;left:50%;top:-8px;bottom:-8px;width:2px;background:rgba(243,236,224,.4)}
   .bar .fill{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,var(--ac2),var(--ac))}
   .bar .fill.r{background:linear-gradient(90deg,var(--ac),var(--ac2))}
+  .bar.hid{opacity:.82}
+  .bar .htag{align-self:center;font:500 22px var(--sans);font-style:normal;letter-spacing:2px;color:var(--mute)}
   .bar .note{margin-top:14px;font:500 28px/1.6 var(--sans);color:#cfc6b8}
   .mates{display:flex;flex-direction:column;gap:26px}
   .mate{display:flex;align-items:stretch;height:260px;width:100%;text-align:left;background:rgba(243,236,224,.04);box-shadow:inset 0 0 0 1px var(--rule)}
@@ -211,7 +213,7 @@
   <!-- 首页 -->
   <section class="screen fixed grid-bg" id="home"><div class="frame">
     <div class="head"><img class="t" src="tiles/7z.png" alt="7z"><div class="brand">雀士人格 · <b>MJ-SBTI</b></div></div>
-    <div class="abs tag"><b>16</b> TYPES · <b>24</b> Q</div>
+    <div class="abs tag"><b>16</b> TYPES · <b class="qn">22</b> Q</div>
     <div class="stick"></div>
     <div class="kicker">日麻 SBTI 人格测试</div>
     <div class="abs hero">
@@ -229,13 +231,13 @@
       <div class="abs dots"></div>
     </div>
     <div class="abs axes">
-      <div><b><em>门</em>/副</b><span>门清 · 副露</span></div>
-      <div><b><em>正</em>/奇</b><span>正统 · 奇手</span></div>
+      <div><b><em>攻</em>/守</b><span>进攻 · 防守</span></div>
+      <div><b><em>打</em>/速</b><span>打点 · 速度</span></div>
       <div><b><em>理</em>/玄</b><span>理论 · 玄学</span></div>
-      <div><b><em>守</em>/攻</b><span>防守 · 进攻</span></div>
+      <div><b><em>竞</em>/娱</b><span>竞技 · 娱乐</span></div>
     </div>
     <button class="abs btn start" data-go="#q"><b><span class="stick"></span>立直 · 开始测试</b><i>START →</i></button>
-    <div class="abs info"><p><b>24</b> 题 · 约 <b>3</b> 分钟 · <b>16</b> 种役种人格</p><button class="link" data-go="#g">人格图鉴 →</button></div>
+    <div class="abs info"><p><b class="qn">22</b> 题 · 约 <b>3</b> 分钟 · <b>16</b> 种役种人格</p><button class="link" data-go="#g">人格图鉴 →</button></div>
     <div class="abs legal">仅供娱乐 · 角色立绘版权归原作者 · MAHJONG PERSONA 2026</div>
   </div></section>
 
@@ -277,6 +279,10 @@
 </div>
 
 <script src="vendor/qrcode.js"></script>
+<script src="proto.js"></script>
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script src="types.js"></script>
 <script src="shared.js"></script>
 <script src="questions.js"></script>
 <script>
@@ -296,6 +302,21 @@ addEventListener("resize",fit); fit();
 /* ---------- 路由：# 首页 / #q 答题 / #calc / #r/得分 / #g 图鉴 / #t/编号 ---------- */
 let answers=JSON.parse(sessionStorage.getItem("mj-ans")||"[]"), cur=0, timer=0;
 const save=()=>sessionStorage.setItem("mj-ans",JSON.stringify(answers));
+/* ---------- 每轮抽题（规则见 shared.js 的 drawRound）。?draft 预览 editor.html 保存的草稿题库 ---------- */
+let DRAFT=null;
+if(/[?&]draft/.test(location.search)){ try{ const d=JSON.parse(localStorage.getItem("mj-pool-draft")); if(d&&d.pool&&d.pool.length){ DRAFT=d; POOL.splice(0,POOL.length,...d.pool); Object.keys(QPLAN).forEach(k=>delete QPLAN[k]); Object.assign(QPLAN,d.plan); } }catch(e){} }
+const RKEY=DRAFT?"mj-round-draft-"+DRAFT.ts:"mj-round";
+const QN=Object.keys(QPLAN).reduce((n,k)=>n+Math.min(QPLAN[k],POOL.filter(q=>q.ax===k).length),0);
+function loadRound(){
+  let r=null; try{ r=JSON.parse(sessionStorage.getItem(RKEY)); }catch(e){}
+  if(!Array.isArray(r)||r.length!==QN||r.some(i=>!POOL[i])){
+    r=drawRound(POOL,QPLAN); answers=[]; save();              // 新一轮题目，旧答案作废
+    try{ sessionStorage.setItem(RKEY,JSON.stringify(r)); }catch(e){}
+  }
+  return r.map(i=>POOL[i]);
+}
+let QUESTIONS=loadRound();
+function newRound(){ try{ sessionStorage.removeItem(RKEY); }catch(e){} QUESTIONS=loadRound(); }
 function show(id){ $$(".screen").forEach(s=>s.classList.toggle("on",s.id===id)); scrollTo(0,0); }
 function route(){
   clearInterval(timer);
@@ -344,7 +365,7 @@ function renderHome(){
     homeI=(homeI+1)%16; preload(TYPES[homeI].art);
   };
   step(); timer=setInterval(step,2800);
-  if(answers.length>=QUESTIONS.length){ answers=[]; save(); }   // 做完回到首页即重新开始；中途退出则从断点继续
+  if(answers.length>=QUESTIONS.length){ answers=[]; save(); newRound(); }   // 做完回到首页即重新开始；中途退出则从断点继续
 }
 
 /* ---------- 答题 ---------- */
@@ -373,15 +394,17 @@ $("#quiz").addEventListener("click",e=>{
 $("#prevQ").onclick=()=>{ if(cur>0){ cur--; renderQ(); } };
 
 function scores(){
-  const s=[0,0,0,0];
-  QUESTIONS.forEach((q,k)=>{ if(answers[k]!=null) s[q.ax]+=q.o[answers[k]][1]; });
-  return s;
+  const s={a:0,d:0,l:0,j:0,z:0,m:0};
+  QUESTIONS.forEach((q,k)=>{ if(answers[k]!=null){ const o=q.o[answers[k]][1]; for(const x in o) s[x]+=o[x]; } });
+  const mx={a:0,d:0,l:0,j:0,z:0,m:0};
+  QUESTIONS.forEach(q=>{ for(const x in mx) mx[x]+=Math.max(0,...q.o.map(([,v])=>Math.abs(v[x]||0))); });
+  return AXK.map(k=>mx[k]?Math.round(100*s[k]/mx[k]):0);   // 按本轮满分折成 -100~100
 }
 
 /* ---------- 计算中：翻开所测类型的手牌 ---------- */
 function calc(){
   if(answers.length<QUESTIONS.length) return go("#q");
-  const s=scores(), d=TYPES[typeIndex(s)], root=$("#calc");
+  const s=scores(), d=TYPES[resolve(rawOf(s)).i], root=$("#calc");
   applyTheme(root,d);
   const tiles=[...Tiles.parse(d.hand),...(d.calls||[]).flatMap(Tiles.parse)].slice(0,14);
   $(".flip",root).innerHTML=tiles.map((c,k)=>`<div class="cell" style="animation-delay:${.2+k*.08}s"><div class="back"></div>${T(c)}</div>`).join("");
@@ -391,14 +414,18 @@ function calc(){
 
 /* ---------- 结果 ---------- */
 const NOTE={ // 每轴两侧的简短解读
-  门清:"手牌捂得严实，宁可慢一点也要保住立直和门清加番。",
-  副露:"该鸣就鸣，速度和役优先，副露是你的武器。",
-  正统:"走主流牌型，追求稳定的期望收益。",
-  奇手:"偏爱特殊牌型和大役，牌桌是你的舞台。",
-  理论:"相信牌效、枚数和期望值，复盘是日常。",
-  玄学:"跟着手感和流势走，直觉比计算器快。",
-  防守:"危险来临先保分，放铳率是你的勋章。",
   进攻:"有听就推，被立直也要正面对决。",
+  防守:"危险来临先保分，放铳率是你的勋章。",
+  打点:"宁可慢一点也要把牌做大，一击定乾坤。",
+  速度:"先听牌先和了，进张和和率就是底气。",
+  理论:"相信牌效、枚数和期望值，复盘是日常。",
+  玄学:"跟着手感和经验走，直觉比计算器快。",
+  竞技:"顺位和成绩是第一位，段位分才是胜负手。",
+  娱乐:"麻将首先是快乐，好玩和难忘比点数重要。",
+  正统:"走主流牌型，追求稳定可复用的打法。",
+  奇手:"偏爱非常规路线，专打对手想不到的牌。",
+  门清:"手牌捂得严实，宁可慢一点也要保住门清。",
+  副露:"该鸣就鸣，副露是你的武器。",
 };
 function mateCard(i,k,pct){
   const d=TYPES[i];
@@ -414,16 +441,16 @@ function reveal(root){
   root.querySelectorAll(".sec").forEach(el=>{ el.classList.add("rv"); io.observe(el); });
 }
 function renderResult(s){
-  const i=typeIndex(s), d=TYPES[i], root=$("#result");
+  const res=resolve(rawOf(s)), i=res.i, d=TYPES[i], root=$("#result");
   applyTheme(root,d);
-  const sims=TYPES.map((_,j)=>[j,similarity(s,j)]).filter(([j])=>j!==i).sort((a,b)=>b[1]-a[1]);
+  const sims=TYPES.map((_,j)=>[j,similarity(res,j)]).filter(([j])=>j!==i).sort((a,b)=>b[1]-a[1]);
   const opp=TYPES.findIndex(t=>[...t.c].every((ch,k)=>ch!==d.c[k]));
-  const bars=AXES.map(([l,r],k)=>{
-    const pl=Math.round(50+50*s[k]/AXMAX), left=s[k]>=0, w=Math.abs(s[k])/AXMAX*50;
-    return `<div class="bar">
-      <div class="lab"><span class="${left?"hit":""}">${l}<em>${pl}%</em></span><span class="${left?"":"hit"}"><em>${100-pl}%</em>${r}</span></div>
-      <div class="track"><div class="fill ${left?"":"r"}" style="${left?`right:50%`:`left:50%`};width:${w}%"></div></div>
-      <div class="note">${NOTE[left?l:r]}</div></div>`;
+  const bars=axisLean(res).map(({pos,pct},k)=>{
+    const [l,r]=AXALL[k], pl=pos?pct:100-pct, w=(pct-50);
+    return `<div class="bar${k>3?" hid":""}">
+      <div class="lab"><span class="${pos?"hit":""}">${l}<em>${pl}%</em></span>${k===4?`<i class="htag">隐藏轴 · 不计入四字编码</i>`:""}<span class="${pos?"":"hit"}"><em>${100-pl}%</em>${r}</span></div>
+      <div class="track"><div class="fill ${pos?"":"r"}" style="${pos?`right:50%`:`left:50%`};width:${w}%"></div></div>
+      <div class="note">${NOTE[pos?l:r]}</div></div>`;
   }).join("");
   root.innerHTML=`
     <div class="card grid-bg" id="rcard"></div>
@@ -431,7 +458,7 @@ function renderResult(s){
     <div class="sec"><div class="sech"><h3>同卓相性</h3><span>AFFINITY</span></div><div class="mates">
       ${mateCard(sims[0][0],"和你最像 · NO.1",sims[0][1])}
       ${mateCard(sims[1][0],"和你最像 · NO.2",sims[1][1])}
-      ${mateCard(opp,"天敌 · 四项全反",similarity(s,opp))}
+      ${mateCard(opp,"天敌 · 四项全反",similarity(res,opp))}
     </div></div>
     <div class="sec"><button class="btn ghost" style="width:100%" data-go="#g"><b>查看全部 16 种人格</b><i>GALLERY →</i></button></div>
     <div class="actions">
@@ -442,11 +469,11 @@ function renderResult(s){
   renderPoster($("#rcard"),i,s); animatePoster($("#rcard"));
   reveal(root);
   $("#toPoster").onclick=()=>location.href=`poster.html?t=${i+1}&s=${s}`;
-  $("#again").onclick=()=>{ answers=[]; save(); go("#q"); };
+  $("#again").onclick=()=>{ answers=[]; save(); newRound(); go("#q"); };
 }
 
 /* ---------- 图鉴 ---------- */
-const GROUPS=[["门正","门清 · 正统","SCARLET"],["副正","副露 · 正统","AMBER"],["门奇","门清 · 奇手","VIOLET"],["副奇","副露 · 奇手","JADE"]];
+const GROUPS=[["攻打","进攻 · 打点","SCARLET"],["攻速","进攻 · 速度","AMBER"],["守打","防守 · 打点","VIOLET"],["守速","防守 · 速度","JADE"]];
 function renderGallery(){
   const root=$("#gallery");
   root.innerHTML=`<div class="ghead">
@@ -477,6 +504,7 @@ function renderType(i){
   renderPoster($("#tcard"),i,null);
 }
 
+$$(".qn").forEach(b=>b.textContent=QN);
 route();
 </script>
 </body>
